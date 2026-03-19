@@ -1,0 +1,9 @@
+# requirements.txt — VULNERABLE VERSIONS (intentional for Lab 12)
+# CVE-001: fastapi 0.95.0 has path traversal (patched in 0.104.1)
+# CVE-002: pydantic 1.10.0 has ReDoS (patched in 2.5.0)
+# CVE-003: uvicorn 0.20.0 has info disclosure (patched in 0.24.0)
+# Students will update these as part of Task 2 / notebook Part 3
+fastapi==0.95.0
+pydantic==1.10.0
+uvicorn==0.20.0
+numpy==1.24.0

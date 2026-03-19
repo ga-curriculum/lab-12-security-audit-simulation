@@ -1,0 +1,77 @@
+{
+  "scan_metadata": {
+    "tool": "OWASP ZAP 2.14.0",
+    "target": "http://localhost:8000",
+    "scan_type": "Active Scan",
+    "started_at": "2024-12-23T09:00:00Z",
+    "completed_at": "2024-12-23T09:18:42Z",
+    "total_alerts": 5
+  },
+  "alerts": [
+    {
+      "id": "ZAP-001",
+      "risk": "High",
+      "confidence": "High",
+      "name": "Missing Authentication for Critical Function",
+      "description": "The /recommend/{user_id} endpoint accepts requests without any authentication token. Any unauthenticated caller can access recommendations for any user_id, including enumeration of user IDs.",
+      "endpoint": "GET /recommend/{user_id}",
+      "evidence": "HTTP 200 returned with no Authorization header present",
+      "solution": "Implement API key or OAuth2 Bearer token authentication. Validate the token on every request before processing.",
+      "cwe_id": "CWE-306",
+      "cwe_name": "Missing Authentication for Critical Function",
+      "owasp_category": "API1:2023 Broken Object Level Authorization"
+    },
+    {
+      "id": "ZAP-002",
+      "risk": "High",
+      "confidence": "Medium",
+      "name": "No Rate Limiting on Inference Endpoint",
+      "description": "The /recommend endpoint has no rate limiting. An attacker can send unlimited requests, causing a Denial of Service by saturating GPU compute and driving up cloud costs.",
+      "endpoint": "GET /recommend/{user_id}",
+      "evidence": "1000 requests sent in 10 seconds \u2014 all returned HTTP 200",
+      "solution": "Implement rate limiting (e.g., slowapi or an API gateway). Recommended: 60 requests/minute per IP for unauthenticated endpoints.",
+      "cwe_id": "CWE-770",
+      "cwe_name": "Allocation of Resources Without Limits",
+      "owasp_category": "API4:2023 Unrestricted Resource Consumption"
+    },
+    {
+      "id": "ZAP-003",
+      "risk": "Medium",
+      "confidence": "High",
+      "name": "Server Version Disclosure in Response Headers",
+      "description": "The API returns 'Server: uvicorn' in response headers, disclosing the server technology and version. This assists attackers in targeting known CVEs for that server version.",
+      "endpoint": "ALL endpoints",
+      "evidence": "Response header: Server: uvicorn",
+      "solution": "Configure uvicorn to suppress the Server header, or use a reverse proxy (nginx/AWS ALB) that strips server identification headers.",
+      "cwe_id": "CWE-200",
+      "cwe_name": "Exposure of Sensitive Information",
+      "owasp_category": "API8:2023 Security Misconfiguration"
+    },
+    {
+      "id": "ZAP-004",
+      "risk": "Medium",
+      "confidence": "High",
+      "name": "Sensitive Data in Error Response",
+      "description": "When an unhandled exception occurs, the API returns a full Python traceback including internal file paths and library versions in the HTTP response body.",
+      "endpoint": "GET /recommend/unknown-user",
+      "evidence": "HTTP 500 body contains: 'File \"/app/model.py\", line 42...'",
+      "solution": "Set FastAPI debug=False in production. Return only generic error messages (e.g., HTTP 500 with body: 'Internal server error') without stack trace details.",
+      "cwe_id": "CWE-209",
+      "cwe_name": "Generation of Error Message Containing Sensitive Information",
+      "owasp_category": "API8:2023 Security Misconfiguration"
+    },
+    {
+      "id": "ZAP-005",
+      "risk": "Low",
+      "confidence": "Medium",
+      "name": "Missing Security Headers",
+      "description": "Several recommended HTTP security headers are absent: X-Content-Type-Options, X-Frame-Options, and Content-Security-Policy.",
+      "endpoint": "ALL endpoints",
+      "evidence": "Security headers absent from all responses",
+      "solution": "Add security headers via FastAPI middleware or an upstream reverse proxy.",
+      "cwe_id": "CWE-693",
+      "cwe_name": "Protection Mechanism Failure",
+      "owasp_category": "API8:2023 Security Misconfiguration"
+    }
+  ]
+}

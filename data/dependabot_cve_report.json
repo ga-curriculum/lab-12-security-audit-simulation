@@ -1,0 +1,66 @@
+{
+  "scan_metadata": {
+    "tool": "pip-audit 2.7.0 (GitHub Dependabot equivalent)",
+    "scanned_file": "requirements.txt",
+    "scanned_at": "2024-12-23T09:00:00Z",
+    "total_vulnerabilities": 4
+  },
+  "vulnerabilities": [
+    {
+      "id": "CVE-001",
+      "cve": "CVE-2024-3651",
+      "severity": "Critical",
+      "cvss_score": 9.8,
+      "package": "fastapi",
+      "installed_version": "0.95.0",
+      "patched_version": "0.104.1",
+      "description": "A path traversal vulnerability in FastAPI 0.95.0 allows an attacker to read arbitrary files from the server filesystem via crafted URL paths when StaticFiles is mounted.",
+      "exploitable": true,
+      "fix": "Upgrade fastapi to >= 0.104.1",
+      "affects_novamart": true,
+      "novamart_note": "NovaMart does not mount StaticFiles \u2014 exploitability is reduced but the upgrade is still required per policy."
+    },
+    {
+      "id": "CVE-002",
+      "cve": "CVE-2024-5171",
+      "severity": "High",
+      "cvss_score": 7.5,
+      "package": "pydantic",
+      "installed_version": "1.10.0",
+      "patched_version": "2.5.0",
+      "description": "A ReDoS (Regular Expression Denial of Service) vulnerability in Pydantic 1.10.0 allows an attacker to cause excessive CPU consumption by submitting crafted input to email/URL validators.",
+      "exploitable": true,
+      "fix": "Upgrade pydantic to >= 2.5.0",
+      "affects_novamart": true,
+      "novamart_note": "NovaMart validates user_id strings \u2014 the ReDoS pattern is reachable via the /recommend endpoint."
+    },
+    {
+      "id": "CVE-003",
+      "cve": "CVE-2024-8775",
+      "severity": "Medium",
+      "cvss_score": 5.3,
+      "package": "uvicorn",
+      "installed_version": "0.20.0",
+      "patched_version": "0.24.0",
+      "description": "Uvicorn 0.20.0 may disclose internal routing information via error responses in certain edge cases, assisting reconnaissance.",
+      "exploitable": false,
+      "fix": "Upgrade uvicorn to >= 0.24.0",
+      "affects_novamart": true,
+      "novamart_note": "Low exploitability in NovaMart's configuration but upgrade is low-risk."
+    },
+    {
+      "id": "CVE-004",
+      "cve": "CVE-2023-4911",
+      "severity": "High",
+      "cvss_score": 7.8,
+      "package": "numpy",
+      "installed_version": "1.24.0",
+      "patched_version": "1.24.0",
+      "description": "Glibc buffer overflow affecting systems where NumPy is compiled against a vulnerable glibc. Affects Linux systems with glibc < 2.34.",
+      "exploitable": false,
+      "fix": "No NumPy upgrade needed \u2014 update the base OS/glibc. python:3.10-slim uses glibc 2.35 \u2014 NOT AFFECTED.",
+      "affects_novamart": false,
+      "novamart_note": "FALSE POSITIVE: python:3.10-slim Docker image uses glibc 2.35 which is not affected. Document and suppress."
+    }
+  ]
+}

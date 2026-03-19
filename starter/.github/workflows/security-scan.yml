@@ -1,0 +1,115 @@
+# .github/workflows/security-scan.yml
+# NovaMart AI — DevSecOps Security Pipeline
+# Lab 12: Security Audit Simulation
+#
+# This workflow implements the security pipeline from the lesson's Section 3 diagram:
+#
+#   Stage 1: Secret Scanning    — detect hardcoded credentials before code merges
+#   Stage 2: Dependency Audit   — scan requirements.txt for CVEs (pip-audit)
+#   Stage 3: Static Analysis    — CodeQL for code-level vulnerabilities
+#   Stage 4: Container Scan     — Trivy scans the Docker image for OS + package CVEs
+#   Stage 5: OWASP ZAP (stub)  — dynamic scan placeholder (requires live service)
+#
+# This workflow runs on every push and pull request to main.
+# Any failing stage blocks the build — "shift-left" security.
+
+name: NovaMart — Security Scan Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security-pipeline:
+    name: DevSecOps Security Gates
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write   # required for CodeQL to upload SARIF results
+
+    steps:
+
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # ── Stage 1: Secret Scanning ────────────────────────────────────────────
+      # Detects hardcoded API keys, tokens, and passwords in the codebase.
+      # Corresponds to SEC-001 (hardcoded INTERNAL_API_KEY in app.py).
+      # In GitHub, this runs automatically on push via GitHub Advanced Security.
+      # Here we use truffleHog as an open-source equivalent runnable in CI.
+      #
+      # TODO (Task 3a): Add a secret scanning step using truffleHog.
+      # Action: trufflesecurity/trufflehog@main
+      # Configuration:
+      #   path: ./
+      #   base: ${{ github.event.repository.default_branch }}
+      #   head: HEAD
+      #   extra_args: --only-verified
+      - name: Stage 1 — Secret Scanning
+        run: |
+          # TODO: replace with truffleHog action call
+          echo "Secret scanning not yet configured"
+
+      # ── Stage 2: Dependency CVE Audit ───────────────────────────────────────
+      # Scans requirements.txt for known CVEs.
+      # Corresponds to CVE-001 (fastapi 0.95.0) and CVE-002 (pydantic 1.10.0).
+      #
+      # TODO (Task 3b): Add a pip-audit step.
+      # Install: pip install pip-audit
+      # Run:     pip-audit -r starter/novamart_api/requirements.txt --format json
+      # Fail the build if any CRITICAL or HIGH CVEs are found.
+      - name: Stage 2 — Dependency CVE Audit (pip-audit)
+        run: |
+          # TODO: add pip-audit command
+          echo "Dependency audit not yet configured"
+
+      # ── Stage 3: Static Analysis (CodeQL) ───────────────────────────────────
+      # Scans Python source for code-level vulnerabilities (injection, insecure
+      # deserialization, hardcoded credentials).
+      #
+      # TODO (Task 3c): Add CodeQL analysis using the GitHub action.
+      # Uses: github/codeql-action/init@v3  with languages: ['python']
+      # Then: github/codeql-action/analyze@v3
+      - name: Stage 3 — CodeQL Init
+        run: |
+          # TODO: replace with github/codeql-action/init@v3
+          echo "CodeQL not yet configured"
+
+      - name: Stage 3 — CodeQL Analyze
+        run: |
+          # TODO: replace with github/codeql-action/analyze@v3
+          echo "CodeQL analysis not yet configured"
+
+      # ── Stage 4: Container Image Scan (Trivy) ───────────────────────────────
+      # Scans the built Docker image for OS package CVEs and misconfiguration.
+      # Runs AFTER the image is built — catches OS-level vulnerabilities not
+      # visible in requirements.txt (e.g., base image issues).
+      #
+      # This step is provided complete — no TODO required.
+      # Trivy exits non-zero if CRITICAL or HIGH CVEs are found.
+      - name: Build Docker Image for Scanning
+        run: |
+          docker build -t novamart-api:scan starter/novamart_api/
+
+      - name: Stage 4 — Container Scan (Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "novamart-api:scan"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: "CRITICAL,HIGH"
+
+      # ── Stage 5: OWASP ZAP Stub ─────────────────────────────────────────────
+      # A full ZAP active scan requires a live running service, which needs a
+      # separate deployment step. This stub documents the intended integration.
+      # In production, this step would start the service in background, run ZAP,
+      # then parse the ZAP JSON report.
+      - name: Stage 5 — OWASP ZAP (stub — requires live service)
+        if: always()
+        run: |
+          echo "ZAP dynamic scan would run here against a live service."
+          echo "In production: start the service, run zaproxy/action-full-scan@v0.10.0"
+          echo "ZAP report from the pre-collected scan is analysed in the notebook."

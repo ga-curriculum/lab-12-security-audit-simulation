@@ -1,0 +1,81 @@
+# .github/workflows/security-scan.yml — SOLUTION
+# Instructor reference — do not distribute to students.
+
+name: NovaMart — Security Scan Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security-pipeline:
+    name: DevSecOps Security Gates
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+
+    steps:
+
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # Task 3a solution: truffleHog secret scanning
+      - name: Stage 1 — Secret Scanning
+        uses: trufflesecurity/trufflehog@main
+        with:
+          path: ./
+          base: ${{ github.event.repository.default_branch }}
+          head: HEAD
+          extra_args: --only-verified
+
+      # Task 3b solution: pip-audit dependency CVE scan
+      - name: Stage 2 — Dependency CVE Audit
+        run: |
+          pip install pip-audit --quiet
+          pip-audit -r starter/novamart_api/requirements.txt \
+            --format json \
+            --output pip-audit-results.json || true
+          # Fail if any CRITICAL or HIGH CVEs
+          python3 -c "
+          import json, sys
+          with open('pip-audit-results.json') as f:
+              results = json.load(f)
+          critical_high = [v for v in results.get('vulnerabilities', [])
+                           if v.get('severity') in ('CRITICAL', 'HIGH')]
+          if critical_high:
+              print(f'FAILED: {len(critical_high)} CRITICAL/HIGH CVEs found')
+              for v in critical_high:
+                  print(f'  {v[\"id\"]} ({v[\"severity\"]}): {v[\"package\"]}')
+              sys.exit(1)
+          print('PASSED: No CRITICAL/HIGH CVEs found')
+          "
+
+      # Task 3c solution: CodeQL static analysis
+      - name: Stage 3 — CodeQL Init
+        uses: github/codeql-action/init@v3
+        with:
+          languages: python
+
+      - name: Stage 3 — CodeQL Analyze
+        uses: github/codeql-action/analyze@v3
+
+      - name: Build Docker Image for Scanning
+        run: |
+          docker build -t novamart-api:scan starter/novamart_api/
+
+      - name: Stage 4 — Container Scan (Trivy)
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: "novamart-api:scan"
+          format: "table"
+          exit-code: "1"
+          ignore-unfixed: true
+          severity: "CRITICAL,HIGH"
+
+      - name: Stage 5 — OWASP ZAP (stub)
+        if: always()
+        run: |
+          echo "ZAP dynamic scan stub — see notebook for pre-collected ZAP analysis."
