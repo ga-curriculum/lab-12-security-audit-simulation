@@ -4,6 +4,6 @@
 # CVE-003: uvicorn 0.20.0 has info disclosure (patched in 0.24.0)
 # Students will update these as part of Task 2 / notebook Part 3
 fastapi==0.95.0
-pydantic==1.10.0
+pydantic==1.10.13
 uvicorn==0.20.0
 numpy==1.24.0
